@@ -2,10 +2,17 @@ cff-version: 1.2.0
 message: "If you use this replication package, please cite it as below."
 title: "Construction Cost Surges and the Delayed Contraction of Housing Starts: Replication Notebook and Data"
 type: dataset
-version: v1
-date-released: 2026-10-12
+version: v2
+date-released: 2026-12-11
 license: CC-BY-4.0
-doi: 10.5281/zenodo.23312661
+doi: 10.5281/zenodo.23312660
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.23312660
+    description: "All versions"
+  - type: doi
+    value: 10.5281/zenodo.25080136
+    description: "This version (v2)"
 repository-code: "https://github.com/Albatrosses-reply/construction-cost-surges-korea"
 authors:
   - family-names: Kang

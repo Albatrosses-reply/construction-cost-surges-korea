@@ -1,5 +1,5 @@
-# Robustness of the average and regime responses (Table 9), and the response of the cost level (not reported in the paper)
-#   tables/tab_t7_robust_avg.tex (Table 9): Panel A average response, Panel B high-cost-regime total effect, four specifications
+# Robustness of the average and regime responses (Table 13), and the response of the cost level (not reported in the paper)
+#   tables/tab_t7_robust_avg.tex (Table 13): Panel A average response, Panel B high-cost-regime total effect, four specifications
 #     (1) baseline (2) excluding Daegu (3) weighted by each region's mean monthly starts (4) same-month PPI, Treasury yield, spread
 #   out/est_robust_avg.csv
 #   out/est_cost_level.csv, figures/fig_cost_level_response.png : log CCI response to the cost-growth surprise (national)

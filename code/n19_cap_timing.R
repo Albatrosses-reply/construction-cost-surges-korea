@@ -1,4 +1,4 @@
-# Table 6: timing of capped presales around the March 1 and September 15 revisions of the basic construction cost
+# Table 9: timing of capped presales around the March 1 and September 15 revisions of the basic construction cost
 #   private APT sale-housing announcements (Applyhome, 2020:2-2026:7); window of 45 days before and after each date
 #   cells: date x capped x post; PPML with date-by-capped fixed effects and a post indicator; clusters = dates
 #   placebo dates: June 1 and December 1

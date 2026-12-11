@@ -1,9 +1,9 @@
 # Further outputs
-#   tables/tab_t3_main.tex  Table 3
+#   tables/tab_t3_main.tex  responses at selected horizons (the paper reports the full Tables 5 and 6, n21_full_tables.R)
 #   tables/tab_tA4_iv.tex   instrumented local projections (not reported in the paper)
-#   tables/tab_tA5_ic.tex   lag-length selection (Table A.3)
-#   figures/fig4_placebo_new.png  placebo 18-month regime windows (Figure 5)
-#   out/conversion.csv      national starts relative to trailing 12-month permits, by period (Figure 1, Section 7.5)
+#   tables/tab_tA5_ic.tex   lag-length selection (Table A.2)
+#   figures/Figure_8.pdf    placebo 18-month regime windows (Figure 8)
+#   out/conversion.csv      national starts relative to trailing 12-month permits, by period (Figure 1, Section 5.3)
 args <- commandArgs(trailingOnly = FALSE); f <- sub("--file=", "", args[grep("--file=", args)]); if (length(f)) setwd(dirname(normalizePath(f)))
 suppressPackageStartupMessages({library(jsonlite); library(ggplot2); library(dplyr)})
 pv <- function(b, s) 2 * pnorm(-abs(b / s))
@@ -78,7 +78,17 @@ g <- ggplot(long, aes(start, est)) +
         axis.text = element_text(colour = INK2, size = 10), panel.grid.minor = element_blank(), panel.grid.major.x = element_blank(),
         panel.grid.major.y = element_line(colour = GRID, linewidth = 0.4), plot.margin = margin(8, 14, 8, 8))
 dev <- if (requireNamespace("ragg", quietly = TRUE)) ragg::agg_png else "png"
-tmp <- tempfile(fileext = ".png"); ggsave(tmp, g, width = 10.5, height = 4.0, dpi = 300, device = dev, bg = "white"); stopifnot(file.copy(tmp, "figures/fig4_placebo_new.png", overwrite = TRUE))
+# figures/<name>.pdf: vector PDF with embedded fonts (the paper's figure); figures/<name>.png: preview for the notebook.
+# Written to a temp file and copied, which avoids problems with non-ASCII paths.
+save_fig <- function(name, plot, width, height) {
+  for (ext in c("pdf", "png")) {
+    tmp <- tempfile(fileext = paste0(".", ext))
+    if (ext == "pdf") ggsave(tmp, plot, width = width, height = height, device = grDevices::cairo_pdf, bg = "white")
+    else ggsave(tmp, plot, width = width, height = height, dpi = 200, device = dev, bg = "white")
+    stopifnot(file.copy(tmp, file.path("figures", paste0(name, ".", ext)), overwrite = TRUE))
+  }
+}
+save_fig("Figure_8", g, width = 8.4, height = 3.4)
 
 # ---- national private starts relative to trailing 12-month mean of monthly permits
 r <- read.csv("../data/monthly_series_wide.csv", check.names = FALSE); r$date <- as.Date(substr(r$Monthly2, 1, 10)); r$m <- as.integer(format(r$date, "%m"))

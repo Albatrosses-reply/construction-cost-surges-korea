@@ -1,4 +1,4 @@
-# Placebo 18-month regime windows (Figure 5; 4 lags, monthly permits); point estimates only
+# Placebo 18-month regime windows (Figure 8; 4 lags, monthly permits); point estimates only
 args <- commandArgs(trailingOnly = FALSE); f <- sub("--file=", "", args[grep("--file=", args)]); if (length(f)) setwd(dirname(normalizePath(f)))
 suppressPackageStartupMessages({library(dplyr); library(fixest)})
 src <- readLines("n1_estimate.R"); stop_at <- grep("^# -+ spec builders", src)

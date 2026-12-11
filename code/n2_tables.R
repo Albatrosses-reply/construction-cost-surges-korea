@@ -1,5 +1,5 @@
 # LaTeX tables (tabular only) from out/*.csv
-#   tables/tab_t3_new.tex  (Table 3 with IV panels, superseded by tab_t3_main.tex)   tables/tab_t4_new.tex  (Table 4)   tables/tab_t6_new.tex  (Table 8)
+#   tables/tab_t3_new.tex  (not reported)   tables/tab_t4_new.tex  (compact regional table, not reported; the paper reports Table 10)   tables/tab_t6_new.tex  (Table 12)
 #   tables/tables_new.tex  wrapper with captions and notes (compile with pdflatex)
 #   tables/table_numbers.json  every number printed in the tables
 args <- commandArgs(trailingOnly = FALSE); f <- sub("--file=", "", args[grep("--file=", args)]); if (length(f)) setwd(dirname(normalizePath(f)))
@@ -16,7 +16,7 @@ comma <- function(n) formatC(n, format = "d", big.mark = "{,}")
 row <- function(label, cells) paste0(label, " & ", paste(cells, collapse = " & "), "\\\\")
 nums <- list()
 
-# ------------------------------------------------------------------ Table 3
+# ------------------------------------------------------------------ main responses with IV panels (not reported)
 HR <- c(0, 3, 6, 9, 12, 15, 18, 24)
 m <- main[match(HR, main$h), ]; v <- iv[match(HR, iv$h), ]; a <- ar[match(HR, ar$h), ]
 nc <- length(HR)
@@ -70,7 +70,7 @@ nums$table3 <- list(h = HR, avg_b = m$avg_b, avg_se = m$avg_se, avg_r2 = m$avg_r
                     reg_b = m$reg_b, reg_se = m$reg_se, reg_r2 = m$reg_r2, iva_b = v$iva_b, iva_se = v$iva_se, iva_F = v$iva_F,
                     ar_lo = a$ar_lo, ar_hi = a$ar_hi, ivr_b = v$ivr_b, ivr_se = v$ivr_se, ivr_F1 = v$ivr_F1, ivr_F2 = v$ivr_F2, n = m$avg_n)
 
-# ------------------------------------------------------------------ Table 4
+# ------------------------------------------------------------------ regional responses, compact (not reported)
 HG <- c(0, 6, 12, 18, 24); regs <- c("seoul", "busan", "daegu", "incheon", "gwangju", "daejeon", "ulsan", "gyeonggi")
 lab <- c(seoul = "Seoul (reference)", busan = "Busan", daegu = "Daegu", incheon = "Incheon", gwangju = "Gwangju",
          daejeon = "Daejeon", ulsan = "Ulsan", gyeonggi = "Gyeonggi")
@@ -99,7 +99,7 @@ t4 <- c(t4, "\\midrule",
 writeLines(t4, "tables/tab_t4_new.tex")
 nums$table4 <- reg
 
-# ------------------------------------------------------------------ Table 6
+# ------------------------------------------------------------------ Table 12
 HB <- c(0, 5, 10, 15, 18, 24)
 cols <- c("c01_base_p4", "c02_p2", "c03_p3", "c09_reglags", "c04_orig", "c05_orig_dk", "c06_top10", "c07_ex_gg", "c08_ex_dg")
 h1 <- c("Baseline", "2 lags", "3 lags", "Regime lags", "Original", "Original", "Top-10\\%", "Excl.", "Excl.")

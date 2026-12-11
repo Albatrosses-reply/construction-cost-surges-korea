@@ -1,6 +1,6 @@
 """Final layout of two tables as printed in the paper (run after the R scripts).
-- Table 1 (tab_t1_new.tex): drop the commodity-price rows, which the paper does not use
-- Table 8 (tab_t6_new.tex): drop columns 5-6 (one-lag specification without cost-growth lags) and the inference row
+- Table 3 (tab_t1_new.tex): drop the commodity-price rows, which the paper does not use
+- Table 12 (tab_t6_new.tex): drop columns 5-6 (one-lag specification without cost-growth lags) and the inference row
 Stops with an error if a table no longer has the expected layout."""
 import os, sys
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
@@ -45,4 +45,4 @@ for line in open(p6, encoding="utf-8").read().split("\n"):
 if n_cut < 15 or any("Original" in l for l in out):
     sys.exit("tab_t6_new.tex: column removal incomplete")
 open(p6, "w", encoding="utf-8").write("\n".join(out))
-print(f"Table 1: commodity-price rows dropped; Table 8: {n_cut} rows cut to 7 columns")
+print(f"Table 3: commodity-price rows dropped; Table 12: {n_cut} rows cut to 7 columns")

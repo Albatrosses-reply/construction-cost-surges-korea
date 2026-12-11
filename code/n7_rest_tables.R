@@ -1,4 +1,5 @@
-# LaTeX for Tables 1, 2, 5 and A.2 (tabular-only files + wrapper with captions and notes)
+# LaTeX for Tables 3 and 4 (tabular-only files), and earlier compact versions of the price and lag-sum tables (not reported;
+# the paper reports the full Tables 5, 7 and 8 from n21_full_tables.R)
 args <- commandArgs(trailingOnly = FALSE); f <- sub("--file=", "", args[grep("--file=", args)]); if (length(f)) setwd(dirname(normalizePath(f)))
 suppressPackageStartupMessages({library(jsonlite)})
 pv <- function(b, s) 2 * pnorm(-abs(b / s))
@@ -13,7 +14,7 @@ meta <- fromJSON("out/meta.json"); mr <- fromJSON("out/meta_rest.json"); P <- me
 ym <- function(d) sprintf("%s:%d", substr(d, 1, 4), as.integer(substr(d, 6, 7)))
 star_note <- "\\sym{*}\\,$p<0.10$, \\sym{**}\\,$p<0.05$, \\sym{***}\\,$p<0.01$."
 
-# ------------------------------------------------------------------ Table 1
+# ------------------------------------------------------------------ Table 3
 t1 <- read.csv("out/t1_sumstat_new.csv")
 L <- c("% structure-ok: no-r2 (summary statistics)", "\\begin{tabular}{@{}l rrrrr@{}}", "\\toprule",
        "Variable & Obs. & Mean & Std.\\ dev. & Min. & Max.\\\\", "\\midrule")
@@ -23,7 +24,7 @@ for (b in unique(t1$block)) {
 }
 L <- c(L, "\\bottomrule", "\\end{tabular}"); writeLines(L, "tables/tab_t1_new.tex")
 
-# ------------------------------------------------------------------ Table 2
+# ------------------------------------------------------------------ Table 4
 t2 <- read.csv("out/t2_region_struct_new.csv")
 lab <- c(seoul = "Seoul", busan = "Busan", daegu = "Daegu", incheon = "Incheon", gwangju = "Gwangju", daejeon = "Daejeon", ulsan = "Ulsan", gyeonggi = "Gyeonggi")
 sg <- function(x) paste0("$", ifelse(x >= 0, "+", ""), formatC(x, format = "f", digits = 1), "$")
@@ -33,7 +34,7 @@ L <- c("% structure-ok: no-r2 (descriptive table)", "\\begin{tabular}{@{}l ccccc
 for (i in seq_len(nrow(t2))) L <- c(L, with(t2[i, ], row(lab[[region]], c(num(starts, 2), num(permits, 2), num(unsold, 2), num(trans, 2), num(price, 2), sg(d_unsold)))))
 L <- c(L, "\\bottomrule", "\\end{tabular}"); writeLines(L, "tables/tab_t2_new.tex")
 
-# ------------------------------------------------------------------ Table 5
+# ------------------------------------------------------------------ new-sale prices, compact (not reported)
 t5 <- read.csv("out/t5_price_new.csv"); nc <- nrow(t5)
 L <- c("% structure: rows = estimates by panel, columns = horizons", sprintf("\\begin{tabular}{@{}l %s@{}}", paste(rep("c", nc), collapse = "")), "\\toprule",
   sprintf("& \\multicolumn{%d}{c}{Dependent variable: $\\ln p_{i,t+h}-\\ln p_{i,t-1}$, average new-sale price}\\\\", nc),
@@ -50,7 +51,7 @@ L <- c("% structure: rows = estimates by panel, columns = horizons", sprintf("\\
   row("\\quad Observations", comma(t5$avg_n)), row("\\quad Months", comma(as.integer(t5$avg_n / 8))), "\\bottomrule", "\\end{tabular}")
 writeLines(L, "tables/tab_t5_new.tex")
 
-# ------------------------------------------------------------------ Table A.2 (sums of lag coefficients)
+# ------------------------------------------------------------------ sums of lag coefficients, compact (not reported)
 a2 <- read.csv("out/tA2_lagsums_new.csv"); HA <- sort(unique(a2$h)); nc2 <- length(HA)
 terms <- c(yoy_CCI_t = "Construction cost growth $c_t$", l_start_pri = "Log housing starts", yoy_CCI = "Construction cost growth",
            l_permit_flow = "Housing permits (monthly, log)", l_unsold_pri = "Unsold housing units (log)", l_hh = "Registered households (log)",
@@ -68,7 +69,7 @@ L <- c(L, "\\midrule", row("\\quad Region fixed effects", rep("Yes", nc2)), row(
        row("\\quad Observations", comma(g("yoy_CCI_t", "n"))), "\\bottomrule", "\\end{tabular}")
 writeLines(L, "tables/tab_tA2_new.tex")
 
-# ------------------------------------------------------------------ Table A.3 (first stage, h = 0)
+# ------------------------------------------------------------------ first stage, h = 0 (not reported)
 fc <- read.csv("out/tA3_firststage_coef.csv"); fs <- read.csv("out/tA3_firststage_stats.csv")
 inst <- c(yoy_l_Iron_ore = "Iron-ore price growth", yoy_l_Aluminum = "Aluminum price growth", yoy_l_Copper = "Copper price growth")
 cell <- function(col, term) { x <- fc[fc$col == col & fc$term == term, ]; if (nrow(x) == 0) return(c("", "")); c(cf(x$b, x$se), sef(x$se)) }

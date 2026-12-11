@@ -3,7 +3,16 @@
 args <- commandArgs(trailingOnly = FALSE); f <- sub("--file=", "", args[grep("--file=", args)]); if (length(f)) setwd(dirname(normalizePath(f)))
 suppressMessages({library(dplyr); library(ggplot2)})
 dev <- if (requireNamespace("ragg", quietly = TRUE)) ragg::agg_png else "png"
-save_png <- function(file, plot, ...) { tmp <- tempfile(fileext = ".png"); ggsave(tmp, plot, device = dev, bg = "white", dpi = 300, ...); stopifnot(file.copy(tmp, file, overwrite = TRUE)) }
+# figures/<name>.pdf: vector PDF with embedded fonts (the paper's figure); figures/<name>.png: preview for the notebook.
+# Written to a temp file and copied, which avoids problems with non-ASCII paths.
+save_fig <- function(name, plot, width, height) {
+  for (ext in c("pdf", "png")) {
+    tmp <- tempfile(fileext = paste0(".", ext))
+    if (ext == "pdf") ggsave(tmp, plot, width = width, height = height, device = grDevices::cairo_pdf, bg = "white")
+    else ggsave(tmp, plot, width = width, height = height, dpi = 200, device = dev, bg = "white")
+    stopifnot(file.copy(tmp, file.path("figures", paste0(name, ".", ext)), overwrite = TRUE))
+  }
+}
 dir.create("figures", showWarnings = FALSE)
 
 mk <- read.csv("out/markov_probs.csv"); mk$date <- as.Date(substr(mk$Monthly2, 1, 10))
@@ -16,7 +25,7 @@ p2 <- ggplot(cg, aes(date, c)) + band +
   geom_vline(xintercept = as.Date("2020-03-01"), linetype = "dashed", colour = "grey35") +
   geom_line(linewidth = 0.8) + labs(x = NULL, y = "Construction cost growth (%, year-on-year)") +
   theme_bw(base_size = 12) + theme(panel.grid.minor = element_blank())
-save_png("figures/fig_cost_growth.png", p2, width = 6.6, height = 3.4)
+save_fig("Figure_2", p2, width = 6.6, height = 3.4)
 
 lab <- c(daegu = "Daegu", seoul = "Seoul", incheon = "Incheon", gyeonggi = "Gyeonggi")
 ev <- d %>% filter(region %in% names(lab)) %>% arrange(region, date) %>% group_by(region) %>%
@@ -28,9 +37,9 @@ p3 <- ggplot(ev, aes(date, idx, colour = region, linetype = region)) + band +
   scale_colour_manual(values = c(Daegu = "black", Seoul = "grey45", Incheon = "black", Gyeonggi = "grey45"), name = NULL) +
   scale_linetype_manual(values = c(Daegu = "solid", Seoul = "solid", Incheon = "22", Gyeonggi = "42"), name = NULL) +
   scale_x_date(date_breaks = "1 year", date_labels = "%Y") +
-  labs(x = NULL, y = "Housing starts, 12-month moving average (2019 = 100)") +
+  labs(x = NULL, y = "Housing starts, 12-month moving\naverage (2019 = 100)") +
   theme_bw(base_size = 12) + theme(panel.grid.minor = element_blank(), legend.position = c(0.13, 0.2),
                                    legend.background = element_rect(colour = "grey70"))
-save_png("figures/fig_event.png", p3, width = 6.0, height = 4.1)
+save_fig("Figure_3", p3, width = 6.0, height = 4.1)
 cat("figures 2-3 written; last month", format(max(ev$date)), "\n")
 print(ev %>% group_by(region) %>% summarise(last = round(last(idx)), min = round(min(idx))))

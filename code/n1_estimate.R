@@ -1,4 +1,4 @@
-# Main specification: Tables 3, 4, 8 and Figure 4
+# Main specification: estimates behind Tables 5, 6, 10 and 12 and Figure 4
 #   lag-augmented panel LP: p = AIC-selected 3 + 1 = 4 lags of starts, cost growth and all controls
 #   Driscoll-Kraay standard errors (bandwidth h + 1), region fixed effects, monthly permit flow
 # Outputs go to out/ ; tables and figures are built from these files by n2/n3.
@@ -127,7 +127,7 @@ stack_model <- function(p, model) {
 sa <- stack_model(P_MAIN, "avg"); sr <- stack_model(P_MAIN, "reg")
 bands <- bind_rows(sa$band, sr$band); joint <- bind_rows(sa$tests, sr$tests)
 
-# ---------------------------------------------------------------- 4) Table 4: regional responses (new baseline + region x cost growth)
+# ---------------------------------------------------------------- 4) Table 10: regional responses (new baseline + region x cost growth)
 HG <- c(0, 6, 12, 18, 24)
 reg_tab <- bind_rows(lapply(HG, function(h) {
   e <- fit_ols(d0, h, P_MAIN, "region")
@@ -136,7 +136,7 @@ reg_tab <- bind_rows(lapply(HG, function(h) {
 }))
 reg_tab$p <- pv(reg_tab$b, reg_tab$se); reg_tab$p_holm <- p.adjust(reg_tab$p, "holm")
 
-# ---------------------------------------------------------------- 5) Table 6: robustness of the high-cost-regime total effect
+# ---------------------------------------------------------------- 5) Table 12: robustness of the high-cost-regime total effect
 HB <- c(0, 5, 10, 15, 18, 24)
 orig_fit <- function(dat, h, model = "reg", vc = "cluster") {
   dd <- dep(dat, h)

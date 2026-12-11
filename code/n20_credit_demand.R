@@ -38,7 +38,7 @@ lp <- function(dat, yv, ctrl, regime, extra = "", tmax = NULL) {
     data.frame(h = h, b = sum(coef(e)[k]), se = sqrt(sum(vcov(e)[k, k])), n = nobs(e), r2 = unname(r2(e, "r2")))
   }))
 }
-# ---- Table 9: credit and resale-market responses
+# ---- Table A.4: credit and resale-market responses
 ep <- list(
   list(lab = "yield", dat = nat, y = "rate_k3y", ctrl = nat_ctrl),
   list(lab = "spread", dat = nat, y = "spread_corp3y", ctrl = nat_ctrl),
@@ -48,7 +48,7 @@ r9 <- bind_rows(lapply(ep, function(s) bind_rows(
   lp(s$dat, s$y, s$ctrl, FALSE) %>% mutate(panel = "avg", spec = s$lab),
   lp(s$dat, s$y, s$ctrl, TRUE) %>% mutate(panel = "reg", spec = s$lab))))
 write.csv(r9, "out/est_episode.csv", row.names = FALSE)
-# ---- Table 10: starts with the realized paths held fixed, and before 2020
+# ---- Table 11: starts with the realized paths held fixed, and before 2020
 pspec <- list(
   list(lab = "baseline", extra = "", tmax = NULL),
   list(lab = "yield", extra = "+ drate", tmax = NULL),

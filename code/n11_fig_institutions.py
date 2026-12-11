@@ -1,7 +1,7 @@
 # Institutional figure (TikZ): stages of a housing project, contracts, price regulation, finance (panel a)
 # and the 2019-2025 episode with the starts/permit ratio (panel b).
 # Data-driven parts: high-cost regime dates (out/markov_probs.csv) and starts/permit ratios (out/conversion.csv).
-# Output: figures/fig_institutions.tex -> .pdf (vector, Figure 1) and .png (preview)
+# Output: figures/Figure_1.tex -> Figure_1.pdf (vector, Figure 1) and Figure_1.png (preview)
 import csv, os, subprocess, shutil, tempfile
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 
@@ -59,7 +59,7 @@ A(rf"\node[tag,font=\scriptsize\bfseries\itshape,text=ink] at ({xs[2]:.2f},2.8) 
 A(rf"\node[tag] at ({xs[3]:.2f},2.8) {{presale price (HUG)\\unsold units (MOLIT)}};")
 # cost shock: wide callout with straight arrows into Contract, Start, Construction; dashed into Presale
 A(rf"\node[draw=costc,fill=costl,line width=0.8pt,rounded corners=2pt,text width=10.6cm,align=center,inner sep=3pt,font=\scriptsize] (cost) at ({(xs[1]+xs[4])/2:.2f},5.35) "
-  rf"{{\textbf{{Cost surge, {lab_regime}}}: input prices rise, raising contract prices and outlays (Propositions 1 and 2); presale prices follow only at revisions of the capped basic cost (Proposition 3)}};")
+  rf"{{\textbf{{Cost surge, {lab_regime}}}: input prices rise, raising contract prices and outlays; presale prices follow only at revisions of the capped basic cost}};")
 for i in (1, 2, 4):
     A(rf"\draw[->,costc,line width=0.9pt] ({xs[i]:.2f},4.98) -- (s{i}.north);")
 A(rf"\draw[->,costc,line width=0.9pt,dash pattern=on 2.5pt off 1.5pt] ({xs[3]:.2f},4.98) -- (s3.north);")
@@ -112,11 +112,11 @@ for k, (d, col, txt) in enumerate(events, 1):
 A(r"\end{tikzpicture}")
 A(r"\end{document}")
 os.makedirs("figures", exist_ok=True)
-open("figures/fig_institutions.tex", "w", encoding="utf-8").write("\n".join(L))
-tmp = tempfile.mkdtemp(); shutil.copy("figures/fig_institutions.tex", tmp)
-subprocess.run(["pdflatex", "-interaction=nonstopmode", "fig_institutions.tex"], cwd=tmp, stdout=subprocess.DEVNULL)
-shutil.copy(os.path.join(tmp, "fig_institutions.pdf"), "figures/fig_institutions.pdf")
-subprocess.run(["pdftoppm", "-png", "-r", "200", "-singlefile", os.path.join(tmp, "fig_institutions.pdf"), os.path.join(tmp, "fig_institutions")])
-shutil.copy(os.path.join(tmp, "fig_institutions.png"), "figures/fig_institutions.png")
-log = open(os.path.join(tmp, "fig_institutions.log"), encoding="latin-1").read()
+open("figures/Figure_1.tex", "w", encoding="utf-8").write("\n".join(L))
+tmp = tempfile.mkdtemp(); shutil.copy("figures/Figure_1.tex", tmp)
+subprocess.run(["pdflatex", "-interaction=nonstopmode", "Figure_1.tex"], cwd=tmp, stdout=subprocess.DEVNULL)
+shutil.copy(os.path.join(tmp, "Figure_1.pdf"), "figures/Figure_1.pdf")
+subprocess.run(["pdftoppm", "-png", "-r", "200", "-singlefile", os.path.join(tmp, "Figure_1.pdf"), os.path.join(tmp, "Figure_1")])
+shutil.copy(os.path.join(tmp, "Figure_1.png"), "figures/Figure_1.png")
+log = open(os.path.join(tmp, "Figure_1.log"), encoding="latin-1").read()
 print("errors:", log.count("\n! "), "| overfull:", log.count("Overfull"), "| regime", lab_regime, "| steps", [(a, b, round(v, 2)) for a, b, v in steps])

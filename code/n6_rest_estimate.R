@@ -1,13 +1,13 @@
-# Estimates for Tables 1, 2, 5 and A.2
-#   Table 1 (summary statistics)   Table 2 (regional structure)
-#   Table 5 (new-sale price LP)   Table A.2 (coefficient sums of lags)   first stage of the instrumented projections (not reported)
+# Estimates for Tables 3 and 4 and inputs to Tables 5, 7 and 8 (n21_full_tables.R)
+#   Table 3 (summary statistics)   Table 4 (regional structure)
+#   new-sale price LP (Tables 7 and 8)   coefficient sums of lags (Table 5)   first stage of the instrumented projections (not reported)
 args <- commandArgs(trailingOnly = FALSE); f <- sub("--file=", "", args[grep("--file=", args)]); if (length(f)) setwd(dirname(normalizePath(f)))
 suppressPackageStartupMessages({library(dplyr); library(fixest); library(jsonlite)})
 src <- readLines("n1_estimate.R"); stop_at <- grep("^# -+ spec builders", src)
 eval(parse(text = src[1:(stop_at - 1)]))                     # same data construction as n1 (d0, HX, MX, Z, ZD, lag_terms, dep, dk, pv)
 ctrl <- function(p) lag_terms(c("l_start_pri", "yoy_CCI", HX, MX), p)
 
-# ---------------------------------------------------------------- Table 1: summary statistics (full panel 2011:1-2026:1)
+# ---------------------------------------------------------------- Table 3: summary statistics (full panel 2011:1-2026:1)
 sale <- read.csv("../data/panel_8_regions_newsale_price.csv", check.names = FALSE); sale$date <- as.Date(sale$Monthly2)
 names(sale) <- gsub("\\.", "_", gsub(" ", "_", names(sale)))
 vars1 <- list(
@@ -33,7 +33,7 @@ t1 <- bind_rows(t1, data.frame(block = "Auxiliary dependent variable", label = "
                                n = length(xs), mean = mean(xs), sd = sd(xs), min = min(xs), max = max(xs)))
 old_permit <- d0$l_permit_pri; t1_old_permit <- c(mean = mean(old_permit), sd = sd(old_permit), min = min(old_permit), max = max(old_permit))
 
-# ---------------------------------------------------------------- Table 2: regional structure + surge change in unsold inventory
+# ---------------------------------------------------------------- Table 4: regional structure + surge change in unsold inventory
 regs <- c("seoul", "busan", "daegu", "incheon", "gwangju", "daejeon", "ulsan", "gyeonggi")
 dts <- sort(unique(d0$date)); r0 <- min(d0$date[d0$regime_dummy == 1]); i0 <- which(dts == r0); pre <- dts[(i0 - 24):(i0 - 1)]
 t2 <- bind_rows(lapply(regs, function(g) { s <- d0[d0$region == g, ]
@@ -41,7 +41,7 @@ t2 <- bind_rows(lapply(regs, function(g) { s <- d0[d0$region == g, ]
              unsold = mean(s$l_unsold_pri), trans = mean(s$l_apt_trd), price = mean(s$l_apt_price_idx),
              d_unsold = 100 * (mean(s$l_unsold_pri[s$regime_dummy == 1]) - mean(s$l_unsold_pri[s$date %in% pre]))) }))
 
-# ---------------------------------------------------------------- Table 5: new-sale price LP (lags 1-4 of price, cost growth, controls)
+# ---------------------------------------------------------------- new-sale price LP (Tables 7 and 8) (lags 1-4 of price, cost growth, controls)
 sale <- sale %>% left_join(d0 %>% dplyr::select(date, region, l_permit_flow), by = c("date", "region")) %>% arrange(region, date)
 sale <- sale %>% group_by(region) %>% mutate(tid = row_number()) %>% ungroup()
 for (v in c("l_average_sale_price", "yoy_CCI", HX, MX)) for (l in 1:P_MAIN) sale[[paste0(v, "_L", l)]] <- ave(sale[[v]], sale$region, FUN = function(x) dplyr::lag(x, l))
@@ -58,7 +58,7 @@ t5 <- bind_rows(lapply(HP, function(h) {
 }))
 sale_first <- min(sale$date[!is.na(sale$l_average_sale_price_L4) & !is.na(sale$l_permit_flow_L4)])
 
-# ---------------------------------------------------------------- Table A.2: average-response LP, coefficient on c_t and sums of lags 1-4
+# ---------------------------------------------------------------- average-response LP (Table 5), coefficient on c_t and sums of lags 1-4
 HA <- c(0, 6, 12, 18, 24); lagvars2 <- c("l_start_pri", "yoy_CCI", HX, MX)
 full_coef <- list()
 tA2 <- bind_rows(lapply(HA, function(h) {
@@ -73,7 +73,7 @@ tA2 <- bind_rows(lapply(HA, function(h) {
     mutate(r2 = unname(r2(e, "r2")), n = nobs(e))
 }))
 
-# ---------------------------------------------------------------- Table A.3: first stage at h = 0 (Driscoll-Kraay)
+# ---------------------------------------------------------------- first stage at h = 0 (not reported) (Driscoll-Kraay)
 dd0 <- dep(d0, 0); dd0 <- dd0[!is.na(dd0$y), ]
 ca <- c(ctrl(P_MAIN), lag_terms(Z, P_MAIN))
 fs_one <- function(lhs, inst, extra = NULL) {
